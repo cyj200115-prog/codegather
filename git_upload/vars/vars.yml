@@ -1,8 +1,0 @@
-# 코드를 받을 repository
-git_url: https://github.com/cyj200115-prog/codegather.git
-# 깃허브 ID
-git_user_name: cyj200115-prog
-# 깃허브 연동 MAIL
-git_user_email: cyj200115@gmail.com
-
-commit_message: "Auto upload by playbook"

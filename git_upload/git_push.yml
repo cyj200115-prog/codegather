@@ -1,0 +1,53 @@
+---
+- name: 깃허브 코드 업로드
+  hosts: localhost
+  connection: local
+  vars_files:
+    - vars/vars.yml
+  tasks:
+    #####################################
+    # 1) git clone 
+    # 2) git config --global --edit
+    # 3) git add > git commit > git push
+    # 업로드할 코드를 my_codes로 복사
+    # 업로드 완료 이후 my_codes는 비울것
+    #####################################
+    # 1) git clone
+    - name: 로컬 백업 폴더 생성 및 Git 초기화
+      ansible.builtin.shell: |
+        mkdir -p "{{ playbook_dir }}/my_codes"
+        cd "{{ playbook_dir }}/my_codes"
+        if [ ! -d ".git" ]; then
+          git init
+          git remote add origin "{{ git_url }}"
+        fi
+    
+    # 2) git config --global --edit
+    - name: Git Global User Name 설정
+      ansible.builtin.command: >
+        git config --global user.name "{{ git_user_name }}"
+
+    - name: Git Global User Email 설정
+      ansible.builtin.command: >
+        git config --global user.email "{{ git_user_email }}"
+
+    
+    # 3) git add > git commit > git push
+    - name: 각 저장소의 변경사항 스테이징 (git add)
+      ansible.builtin.command: git add .
+      args:
+        chdir: "{{ playbook_dir }}/my_codes" 
+
+    - name: 변경사항 커밋 (git commit)
+      ansible.builtin.command: >
+        git commit -m "{{ commit_message }}"
+      args:
+        chdir: "{{ playbook_dir }}/my_codes"
+      failed_when: false
+
+    - name: 원격 저장소로 푸시 (git push)
+      ansible.builtin.command: git push -u origin main
+      args:
+        chdir: "{{ playbook_dir }}/my_codes"
+      
+
